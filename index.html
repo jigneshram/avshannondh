@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="gu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>અવસાન નોંધ - www.jigneshram.in</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Gujarati:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans Gujarati', sans-serif; background-color: #f1f5f9; -webkit-user-select: none; user-select: none; }
+        .status-card { width: 380px; height: 675px; background: white; position: relative; overflow: hidden; display: flex; flex-direction: column; transition: all 0.3s ease; border: 1.5px solid #ccc; }
+        .inner-border { position: absolute; inset: 8px; border: 1px solid rgba(0,0,0,0.1); pointer-events: none; z-index: 1; }
+        input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; background: #1e4ed8; border-radius: 50%; border: 3px solid white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .hidden-screen { display: none !important; }
+        
+        /* ડિઝાઇન થીમ્સ */
+        .theme-blue { border-color: #1e3a8a; }
+        .theme-blue .accent-text { color: #1e3a8a; }
+        .theme-blue .accent-bg { background-color: #1e3a8a; color: white; }
+        
+        .theme-saffron { border-color: #c2410c; background-color: #fffaf0; }
+        .theme-saffron .accent-text { color: #c2410c; }
+        .theme-saffron .accent-bg { background-color: #c2410c; color: white; }
+        
+        .theme-dark { border-color: #1f2937; background-color: #f9fafb; }
+        .theme-dark .accent-text { color: #1f2937; }
+        .theme-dark .accent-bg { background-color: #1f2937; color: white; }
+
+        .theme-maroon { border-color: #7f1d1d; background-color: #fff5f5; }
+        .theme-maroon .accent-text { color: #7f1d1d; }
+        .theme-maroon .accent-bg { background-color: #7f1d1d; color: white; }
+
+        #loader { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8); color: white; z-index: 200; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; }
+    </style>
+</head>
+<body class="p-2 md:p-4">
+
+<div id="loader">કાર્ડ તૈયાર થઈ રહ્યું છે...</div>
+
+<div class="max-w-md mx-auto space-y-4">
+
+    <!-- સ્ટેપ ૧: વિગત ભરવાની સ્ક્રીન -->
+    <div id="screen-input" class="space-y-4">
+        <div class="bg-blue-900 text-white p-5 rounded-3xl shadow-xl flex justify-between items-center">
+            <div>
+                <h1 class="text-xl font-black uppercase tracking-tight">અવસાન નોંધ</h1>
+                <p class="text-[10px] font-bold opacity-60">WWW.JIGNESHRAM.IN</p>
+            </div>
+            <div class="bg-blue-800 px-3 py-1 rounded-full text-[10px] font-bold uppercase">સ્ટેપ ૧/૨</div>
+        </div>
+
+        <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200 space-y-4">
+            <div class="relative">
+                <label class="text-[10px] font-bold text-blue-600 uppercase absolute left-3 top-1">સ્વર્ગસ્થનું નામ</label>
+                <input type="text" id="name" placeholder="પૂરું નામ લખો" class="w-full pt-5 pb-2 px-3 border-2 border-slate-50 rounded-2xl font-bold bg-slate-50 outline-none focus:border-blue-400">
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="relative">
+                    <label class="text-[10px] font-bold text-blue-600 uppercase absolute left-3 top-1">ઉંમર</label>
+                    <input type="number" id="age" placeholder="૭૫" class="w-full pt-5 pb-2 px-3 border-2 border-slate-50 rounded-2xl font-bold bg-slate-50 text-sm outline-none">
+                </div>
+                <div class="relative">
+                    <label class="text-[10px] font-bold text-blue-600 uppercase absolute left-3 top-1">ગામ</label>
+                    <input type="text" id="village" placeholder="રહેવાસી" class="w-full pt-5 pb-2 px-3 border-2 border-slate-50 rounded-2xl font-bold bg-slate-50 text-sm outline-none">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div class="relative">
+                    <label class="text-[10px] font-bold text-blue-600 uppercase absolute left-3 top-1">મૃત્યુ તારીખ</label>
+                    <input type="date" id="deathDate" oninput="handleDateAutoFill()" class="w-full pt-5 pb-2 px-3 border-2 border-slate-50 rounded-2xl font-bold bg-slate-50 text-xs outline-none">
+                </div>
+                <div class="relative">
+                    <label class="text-[10px] font-bold text-blue-600 uppercase absolute left-3 top-1">ગુજરાતી તિથિ</label>
+                    <input type="text" id="tithi" placeholder="તિથિ લખો" class="w-full pt-5 pb-2 px-3 border-2 border-slate-50 rounded-2xl font-bold bg-slate-50 text-xs outline-none">
+                </div>
+            </div>
+
+            <div class="relative">
+                <label class="text-[10px] font-bold text-blue-600 uppercase absolute left-3 top-1">સ્વર્ગસ્થ સાથે સંબંધ (સંદેશ માટે)</label>
+                <select id="relation" class="w-full pt-5 pb-2 px-3 border-2 border-slate-50 rounded-2xl font-bold bg-slate-50 text-sm outline-none">
+                    <option value="પિતા">પિતા</option>
+                    <option value="માતા">માતા</option>
+                    <option value="પત્ની">પત્ની</option>
+                    <option value="પતિ">પતિ</option>
+                    <option value="દાદા">દાદા</option>
+                    <option value="દાદી">દાદી</option>
+                    <option value="ભાઈ">ભાઈ</option>
+                    <option value="બહેન">બહેન</option>
+                </select>
+            </div>
+
+            <div class="p-4 border-2 border-dashed border-blue-200 rounded-3xl bg-blue-50/30 text-center">
+                <input type="file" id="imageInput" accept="image/*" class="hidden" onchange="openEditor(this)">
+                <label for="imageInput" class="bg-blue-700 text-white px-6 py-2 rounded-2xl text-xs font-black cursor-pointer shadow-md inline-block">સ્વર્ગસ્થનો ફોટો અપલોડ કરો</label>
+            </div>
+
+            <div class="space-y-4 bg-slate-50 p-5 rounded-3xl border border-slate-100 shadow-inner">
+                <div class="flex items-center gap-2 border-b border-slate-200 pb-2">
+                   <div class="w-1.5 h-4 bg-blue-600 rounded-full"></div>
+                   <h3 class="text-[10px] font-black text-blue-800 uppercase">કાર્યક્રમની વિગતો</h3>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div class="relative">
+                        <label class="text-[9px] font-bold text-gray-400 absolute left-2 -top-2 bg-slate-50 px-1">બેસણું તારીખ</label>
+                        <input type="date" id="besnuDate" class="w-full p-2 border rounded-xl text-xs font-bold">
+                    </div>
+                    <div class="relative">
+                        <label class="text-[9px] font-bold text-gray-400 absolute left-2 -top-2 bg-slate-50 px-1">બેસણું સમય</label>
+                        <input type="text" id="besnuTime" placeholder="૧૦ થી ૧૨" class="w-full p-2 border rounded-xl text-xs font-bold">
+                    </div>
+                </div>
+                <div class="relative">
+                    <label class="text-[9px] font-bold text-gray-400 absolute left-2 -top-2 bg-slate-50 px-1">ઉત્તરક્રિયા તારીખ</label>
+                    <input type="date" id="uttarDate" class="w-full p-2 border rounded-xl text-xs font-bold">
+                </div>
+                <textarea id="family" placeholder="લિ. પરિવાર - નામ (સંબંધ)" class="w-full p-3 border rounded-xl text-[10px] font-bold h-20 outline-none"></textarea>
+                <textarea id="place" placeholder="સ્થળ / સરનામું" class="w-full p-3 border rounded-xl text-[10px] font-bold h-16 outline-none"></textarea>
+            </div>
+            
+            <button onclick="showPreviewScreen()" class="w-full bg-blue-600 text-white py-4 rounded-3xl font-black shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all">
+                આગળ વધો (પ્રીવ્યૂ જુઓ)
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- સ્ટેપ ૨: પ્રીવ્યૂ અને ડિઝાઇન પસંદગી -->
+    <div id="screen-preview" class="space-y-4 hidden-screen">
+        <div class="bg-blue-900 text-white p-4 rounded-3xl shadow-md flex justify-between items-center">
+            <button onclick="backToInput()" class="p-2 bg-blue-800 rounded-xl"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="15 18 9 12 15 6"></polyline></svg></button>
+            <div class="text-center">
+                <h1 class="text-lg font-black uppercase tracking-tight leading-none">કાર્ડ પ્રીવ્યૂ</h1>
+                <p class="text-[9px] font-bold opacity-60 uppercase">સ્ટેપ ૨/૨</p>
+            </div>
+            <div class="w-10"></div>
+        </div>
+
+        <!-- ફ્રેમ સિલેક્ટર -->
+        <div class="bg-white p-4 rounded-3xl shadow-sm border border-slate-200 flex justify-around items-center">
+            <span class="text-[9px] font-black text-slate-400 uppercase">ડિઝાઇન પસંદ કરો:</span>
+            <button onclick="setCardTheme('theme-blue')" class="w-8 h-8 rounded-full bg-blue-800 border-2 border-white ring-2 ring-blue-100"></button>
+            <button onclick="setCardTheme('theme-saffron')" class="w-8 h-8 rounded-full bg-orange-600 border-2 border-white ring-2 ring-orange-100"></button>
+            <button onclick="setCardTheme('theme-maroon')" class="w-8 h-8 rounded-full bg-red-900 border-2 border-white ring-2 ring-red-100"></button>
+            <button onclick="setCardTheme('theme-dark')" class="w-8 h-8 rounded-full bg-slate-800 border-2 border-white ring-2 ring-slate-100"></button>
+        </div>
+
+        <!-- ફાઈનલ સ્ટેટસ કાર્ડ -->
+        <div class="flex justify-center">
+            <div id="captureArea" class="status-card theme-blue shadow-2xl">
+                <div class="inner-border"></div>
+                
+                <div class="absolute top-3 left-3 accent-text opacity-40 text-xl z-10">🌸</div>
+                <div class="absolute top-3 right-3 accent-text opacity-40 text-xl z-10">🌸</div>
+                <div class="absolute bottom-3 left-3 accent-text opacity-40 text-xl z-10">🌸</div>
+                <div class="absolute bottom-3 right-3 accent-text opacity-40 text-xl z-10">🌸</div>
+
+                <div class="relative z-10 h-full w-full flex flex-col items-center py-8 px-10 text-center justify-between">
+                    <h1 id="p-title" class="text-2xl font-black accent-text tracking-tighter uppercase mb-2">બેસણું</h1>
+
+                    <div class="relative mb-4 flex-shrink-0">
+                        <div id="p-photo-frame" class="w-32 h-44 border-[3px] accent-text border-solid rounded-3xl overflow-hidden bg-slate-50 relative">
+                            <img id="p-img" src="" class="absolute pointer-events-none hidden max-w-none">
+                            <div id="p-placeholder" class="flex items-center justify-center h-full text-slate-300 font-black text-2xl">📷</div>
+                        </div>
+                        <div class="absolute -bottom-4 left-1/2 -translate-x-1/2 flex gap-0.5 drop-shadow-md">
+                            <span>🌹</span><span>🌸</span><span>🌹</span><span>🌸</span><span>🌹</span>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 flex flex-col justify-center w-full min-h-0 space-y-3 pt-2">
+                        <h2 id="p-name" class="font-black text-slate-900 leading-tight text-xl">સ્વ. નામ</h2>
+                        
+                        <div class="text-[11px] font-bold text-slate-700 leading-tight space-y-0.5">
+                            <p id="p-death-line">તા. - , -</p>
+                            <p id="p-tithi-line">વિક્રમ સંવત ૨૦૮૨</p>
+                            <p id="p-bio-line">(ઉ.વર્ષ. -) (ગામ. -)</p>
+                        </div>
+
+                        <div class="w-16 h-[0.5px] bg-slate-200 mx-auto opacity-50"></div>
+
+                        <div class="max-h-[85px] overflow-hidden px-2 flex items-center justify-center">
+                            <p id="p-quote" class="text-[10px] font-bold leading-relaxed text-slate-600 italic line-clamp-3"></p>
+                        </div>
+
+                        <div class="mt-2 flex flex-col items-center">
+                            <div class="accent-bg px-8 py-0.5 rounded-full font-bold text-[9px] uppercase tracking-widest shadow-sm">બેસણું & ઉત્તરક્રિયા</div>
+                            <div id="p-events" class="text-[11px] font-black text-slate-950 mt-2 min-h-[40px] leading-snug flex flex-col items-center justify-center"></div>
+                        </div>
+                    </div>
+
+                    <div class="w-full mt-4 flex flex-col items-center">
+                        <div class="bg-slate-100 accent-text border px-3 py-0.5 rounded-full font-black text-[8px] mb-1.5 uppercase tracking-tighter">લિ.</div>
+                        <div id="p-family-names" class="text-[10px] font-bold text-slate-800 flex flex-col items-center leading-tight gap-1 overflow-hidden max-h-20"></div>
+                    </div>
+
+                    <div class="w-full mt-auto flex flex-col items-center pt-2">
+                        <div class="bg-slate-100 accent-text border px-3 py-0.5 rounded-full font-black text-[8px] mb-1 uppercase tracking-widest">સ્થળ</div>
+                        <p id="p-place-text" class="text-[10px] font-black text-slate-950 leading-tight max-w-[260px]"></p>
+                        <div class="mt-4 text-[7px] font-black text-slate-300 uppercase tracking-widest pb-1">બનાવનાર: WWW.JIGNESHRAM.IN</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 pb-10">
+            <button onclick="captureAndSave()" class="w-full bg-slate-800 text-white py-4 rounded-3xl font-black shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all text-xs">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                સેવ કરો
+            </button>
+            <button onclick="shareDirect()" class="w-full bg-green-600 text-white py-4 rounded-3xl font-black shadow-lg flex items-center justify-center gap-2 active:scale-95 transition-all text-xs">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+                WHATSAPP
+            </button>
+        </div>
+    </div>
+
+    <!-- ફોટો એડિટર (મોડલ) -->
+    <div id="photo-editor" class="fixed inset-0 z-[150] bg-black/95 hidden flex-col items-center justify-center p-6 backdrop-blur-md">
+        <div class="text-white text-center mb-6">
+           <h2 class="text-xl font-black uppercase tracking-widest mb-1">ફોટો સેટ કરો</h2>
+           <p class="text-xs opacity-50">ડ્રેગ કરીને અને ઝૂમ કરીને એડજસ્ટ કરો</p>
+        </div>
+        <div id="editor-frame" class="relative w-64 h-80 bg-slate-900 rounded-3xl overflow-hidden border-4 border-blue-500 shadow-2xl cursor-move touch-none">
+            <img id="edit-img" src="" class="absolute pointer-events-none max-w-none">
+        </div>
+        <div class="w-full max-w-xs mt-10 space-y-6">
+          <div class="flex items-center gap-4 bg-white/10 p-4 rounded-2xl">
+             <input type="range" id="zoom-range" min="0.5" max="5" step="0.1" value="1.2" oninput="syncPhotoStyle()" class="flex-1 h-2 bg-blue-600 rounded-lg appearance-none cursor-pointer" />
+          </div>
+          <button onclick="finishPhotoEditing()" class="w-full bg-blue-600 text-white py-4 rounded-3xl font-black shadow-xl flex items-center justify-center gap-2">
+             આ બરોબર છે
+          </button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    let photoConfig = { x: 0, y: 0, zoom: 1.2, isDragging: false, startX: 0, startY: 0 };
+    const messagesByRel = {
+        "પિતા": "પૂજનીય પિતાશ્રીના નિધનથી પરિવાર પર દુઃખનું આભ તૂટી પડ્યું છે. તેમના આદર્શ વિચારો હંમેશા માર્ગદર્શન આપતા રહેશે. પ્રભુ તેમના આત્માને શાંતિ આપે.",
+        "માતા": "વાત્સલ્યની મૂર્તિ સમાન પૂજનીય માતૃશ્રીના સ્વર્ગવાસથી અમે નોંધારા બન્યા છીએ. તેમની મમતા અને આશીર્વાદ હંમેશા સાથે રહેશે. પ્રભુ તેમને શાંતિ અર્પે.",
+        "પત્ની": "જીવનસંગિનીના અકાળે અવસાનથી જીવનમાં કદી ન પુરાય તેવી ખોટ પડી છે. પરમકૃપાળુ પરમાત્મા દિવ્ય આત્માને શાંતિ પ્રદાન કરે એવી પ્રાર્થના.",
+        "પતિ": "મારા જીવનના આધારસ્તંભ સમાન પતિદેવના સ્વર્ગવાસથી હૃદય શોકમગ્ન છે. ઈશ્વર તેમના આત્માને ચિર શાંતિ આપે અને દુઃખ સહન કરવાની શક્તિ અર્પે.",
+        "દાદા": "પરિવારના મોભી અને વડીલ એવા પૂજનીય દાદાજીના નિધનથી અમે એક છત્રછાયા ગુમાવી છે. પ્રભુ તેમના આત્માને પરમ શાંતિ આપે.",
+        "દાદી": "પ્રેમ અને મમતાના સાગર સમાન પૂજનીય દાદીમાના સ્વર્ગવાસથી પરિવારમાં ઘેરા શોકની લાગણી છે. પ્રભુ તેમના દિવ્ય આત્માને શાંતિ આપે.",
+        "ભાઈ": "પ્રિય ભાઈના અકાળે નિધનથી પરિવાર પર વજ્રઘાત થયો છે. ભગવાન તેના આત્માને શાંતિ આપે.",
+        "બહેન": "વહાલસોયી બહેનના વિદાયથી હૃદયમાં કદી ન પુરાય તેવો શૂન્યાવકાશ સર્જાયો છે. ઈશ્વર તેના આત્માને પરમ શાંતિ અર્પે."
+    };
+
+    const daysGu = ["રવિવાર", "સોમવાર", "મંગળવાર", "બુધવાર", "ગુરુવાર", "શુક્રવાર", "શનિવાર"];
+
+    function handleDateAutoFill() {
+        const d = new Date(document.getElementById('deathDate').value);
+        if (!isNaN(d)) {
+            const tithis = ["તેરસ", "ચૌદશ", "અમાસ", "એકમ", "બીજ", "ત્રીજ", "ચોથ", "પાંચમ", "છઠ", "સાતમ", "આઠમ", "નોમ", "દશમ", "એકાદશી", "બારસ"];
+            const refD = new Date("2026-03-17"); // Fagan Vad Teras
+            const diff = Math.floor((d - refD) / 86400000);
+            const tIndex = (12 + diff) % 15;
+            const month = diff < 3 ? "ફાગણ વદ" : "ચૈત્ર સુદ";
+            document.getElementById('tithi').value = `${month} ${tithis[Math.abs(tIndex)]}`;
+        }
+    }
+
+    function showPreviewScreen() {
+        if(!document.getElementById('name').value) { alert("નામ લખવું જરૂરી છે"); return; }
+        document.getElementById('screen-input').classList.add('hidden-screen');
+        document.getElementById('screen-preview').classList.remove('hidden-screen');
+        renderPreview();
+    }
+
+    function backToInput() {
+        document.getElementById('screen-preview').classList.add('hidden-screen');
+        document.getElementById('screen-input').classList.remove('hidden-screen');
+    }
+
+    function setCardTheme(theme) {
+        const card = document.getElementById('captureArea');
+        card.classList.remove('theme-blue', 'theme-saffron', 'theme-dark', 'theme-maroon');
+        card.classList.add(theme);
+    }
+
+    function renderPreview() {
+        const name = document.getElementById('name').value;
+        const age = document.getElementById('age').value;
+        const village = document.getElementById('village').value;
+        const rel = document.getElementById('relation').value;
+        
+        document.getElementById('p-name').innerText = 'સ્વ. ' + name;
+        document.getElementById('p-bio-line').innerText = `(ઉ.વર્ષ. ${age || '-'}) (ગામ. ${village || '-'})`;
+        
+        const dVal = document.getElementById('deathDate').value;
+        if(dVal) {
+            const d = new Date(dVal);
+            document.getElementById('p-death-line').innerText = `તા. ${d.toLocaleDateString('en-GB').replace(/\//g, '-')}, ${daysGu[d.getDay()]}`;
+        }
+        
+        document.getElementById('p-tithi-line').innerText = (document.getElementById('tithi').value || 'તિથિ') + ' | વિ.સં. ૨૦૮૨';
+        document.getElementById('p-quote').innerText = messagesByRel[rel];
+        
+        const eventEl = document.getElementById('p-events');
+        const bD = document.getElementById('besnuDate').value;
+        const bT = document.getElementById('besnuTime').value;
+        const uD = document.getElementById('uttarDate').value;
+
+        let html = '';
+        if(bD) {
+            const d = new Date(bD);
+            html += `<p>બેસણું: તા. ${d.toLocaleDateString('en-GB')} ${bT ? `(${bT})` : ''}</p>`;
+        } else { html += '<p>બેસણું રાખેલ છે.</p>'; }
+        
+        if(uD) { html += `<p class="mt-1 font-bold">ઉત્તરક્રિયા: તા. ${new Date(uD).toLocaleDateString('en-GB')}</p>`; }
+        eventEl.innerHTML = html;
+
+        const fam = document.getElementById('family').value || 'પરિવાર વિગત';
+        document.getElementById('p-family-names').innerHTML = fam.split('\n').map(l => {
+            const parts = l.split(/[()]/);
+            return `<div>${parts[0]} ${parts[1] ? `<span class="accent-text font-black">(${parts[1]})</span>` : ''}</div>`;
+        }).join('');
+
+        document.getElementById('p-place-text').innerText = document.getElementById('place').value || 'સરનામું';
+        syncPhotoStyle();
+    }
+
+    function openEditor(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                document.getElementById('p-img').src = e.target.result;
+                document.getElementById('edit-img').src = e.target.result;
+                document.getElementById('p-img').classList.remove('hidden');
+                document.getElementById('p-placeholder').classList.add('hidden');
+                document.getElementById('photo-editor').classList.remove('hidden');
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    function finishPhotoEditing() { document.getElementById('photo-editor').classList.add('hidden'); }
+
+    function syncPhotoStyle() {
+        const zoom = document.getElementById('zoom-range').value;
+        const transform = `scale(${zoom}) translate(${photoConfig.x}px, ${photoConfig.y}px)`;
+        document.getElementById('p-img').style.transform = transform;
+        document.getElementById('edit-img').style.transform = transform;
+    }
+
+    const editFrame = document.getElementById('editor-frame');
+    const onDragStart = (e) => {
+        photoConfig.isDragging = true;
+        const ev = e.touches ? e.touches[0] : e;
+        photoConfig.startX = ev.clientX - photoConfig.x;
+        photoConfig.startY = ev.clientY - photoConfig.y;
+    };
+    const onDragging = (e) => {
+        if (!photoConfig.isDragging) return;
+        const ev = e.touches ? e.touches[0] : e;
+        photoConfig.x = ev.clientX - photoConfig.startX;
+        photoConfig.y = ev.clientY - photoConfig.startY;
+        syncPhotoStyle();
+    };
+    editFrame.addEventListener('mousedown', onDragStart);
+    editFrame.addEventListener('touchstart', onDragStart);
+    window.addEventListener('mousemove', onDragging);
+    window.addEventListener('touchmove', onDragging);
+    window.addEventListener('mouseup', () => photoConfig.isDragging = false);
+    window.addEventListener('touchend', () => photoConfig.isDragging = false);
+
+    async function captureAndSave() {
+        const el = document.getElementById('captureArea');
+        document.getElementById('loader').style.display = 'flex';
+        const canvas = await html2canvas(el, { scale: 3, useCORS: true });
+        const link = document.createElement('a');
+        link.download = `શ્રદ્ધાંજલિ_${document.getElementById('name').value}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        document.getElementById('loader').style.display = 'none';
+    }
+
+    function shareDirect() {
+        const txt = `*અવસાન નોંધ*\n\nસ્વ. ${document.getElementById('name').value}\nવિગત જોવા માટે ફોટો જુઓ.\nબનાવનાર: www.jigneshram.in`;
+        window.open(`https://wa.me/?text=${encodeURIComponent(txt)}`, '_blank');
+    }
+</script>
+</body>
+</html>
